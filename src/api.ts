@@ -51,10 +51,12 @@ app.get('/health', (req: Request, res: Response) => {
 
 // OpenAPI spec endpoint (for ChatGPT Actions)
 app.get('/openapi.json', (req: Request, res: Response) => {
-  const baseUrl = req.protocol + '://' + req.get('host');
+  // Force HTTPS for Railway deployments
+  const protocol = req.get('host')?.includes('railway.app') ? 'https' : req.protocol;
+  const baseUrl = protocol + '://' + req.get('host');
   
   const spec = {
-    openapi: '3.0.0',
+    openapi: '3.1.0',
     info: {
       title: 'Crypto Advisory Agent API',
       description: 'API for analyzing crypto portfolios and providing investment advice using historical data from CoinGecko',
@@ -163,6 +165,7 @@ app.get('/openapi.json', (req: Request, res: Response) => {
       }
     },
     components: {
+      schemas: {},
       securitySchemes: API_KEY ? {
         ApiKeyAuth: {
           type: 'apiKey',
